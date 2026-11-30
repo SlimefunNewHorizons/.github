@@ -1,73 +1,122 @@
-# Guidelines para Agentes IA (Tríada SRE / Antigravity / Claude / Codex)
+# AGENTS.md: working context for SlimefunNewHorizons
 
-Documento normativo para cualquier agente autónomo que opere repositorios dentro de la organización **SlimefunNewHorizons** o el ecosistema **Star / DrakesCraft**.
+Read this before changing any repository in the organization. It applies to people and to AI agents.
+A repository's own `AGENTS.md` adds to it; if the two disagree about production branches or the core, this file wins.
 
----
+Last verified: 2026-11-30. Check the repository itself before relying on a detail that may have changed.
 
-## 🌿 1. Política Obligatoria de Rama Única (`Single-Branch`)
+**This file is public.** Never add secrets, tokens, server or panel identifiers, internal addresses or player data.
 
-1. **Unificación Inmediata**:
-   * Las ramas temporales (`feat/*`, `fix/*`, `docs/*`, `release/*`, `chore/*`) deben ser integradas (**mergeadas o fast-forwarded**) a la rama canónica correspondiente tan pronto como el trabajo sea verificado.
-   * Rama canónica de producción / docs: **`main`**.
-   * Rama canónica de porting / Season 2 (Paper 26.x / Java 25): **`port-26x`** (excepción de nombre: **Drakes-Suites** usa **`26.x`**, la línea activa del port).
-2. **Eliminación Obligatoria de Ramas Remotas**:
-   * **Queda estrictamente prohibido dejar ramas remotas abandonadas o colgadas tras un merge o verificación.**
-   * Todo agente debe borrar la rama remota al fusionar:
-     ```bash
-     gh pr merge <numero> --merge --delete-branch
-     # o directamente en git:
-     git push origin --delete <nombre-de-rama>
-     ```
-3. **Cero Ramas Redundantes o Idénticas**:
-   * Si una rama contiene commits ya absorbidos por `main` o es idéntica en contenido, debe borrarse de inmediato sin postergación.
-4. **Estado Ideal de Todo Repositorio**:
-   * Repositorio de producción / utilidades: **Exactamente 1 rama (`main`)**.
-   * Repositorio en migración activa o con desarrollo: **Máximo 2 ramas (`main` + UNA auxiliar permanente)**.
-5. **Una sola rama auxiliar (decision de Jack, 2026-10-13)**:
-   * Cada repo tiene `main` y, como MAXIMO, UNA rama auxiliar permanente: la del port (`port-26x`; en **Drakes-Suites** se llama `26.x` y es la **linea activa del port 26**, StarSuites en Purpur 26.2 / Java 25) o, si no hay port, una sola de desarrollo/pruebas (`dev`). Nunca dos auxiliares.
-   * Prohibido crear ramas por ticket, por agente o por IA (`fix/*`, `feat/*`, `perf/*`, `docs/*`...). Se trabaja en la rama auxiliar o en `main` con commits pequenos. Si una rama temporal es inevitable, vive como maximo 24 h: se fusiona y se borra el mismo dia.
-   * Produccion (Dallas, 1.21.11) = `main`. Lo experimental de 26.x nunca va a `main`.
-6. **Antes de borrar una rama descartada con commits propios, archivala**: `git bundle` en `~/ai-hub/backups/` y una linea con su idea en `ai-hub/docs/ramas-archivadas-AAAAMMDD.md`. Asi se conservan las ideas sin conservar la rama.
-7. **Dependabot/Renovate**: fusionar (si compila) o cerrar el mismo dia. No dejar PRs ni ramas `dependabot/*` acumuladas.
-8. **No se tocan los README para esto**: la regla vive solo en `AGENTS.md`/`CLAUDE.md`; auditoria: `python3 ~/ai-hub/scripts/auditar_ramas.py`.
+## 1. Production is the 26.x line
 
----
+Production runs Paper/Purpur 26.2 on Java 25. The 1.21.11 / Java 21 branches are the previous line.
+Some READMEs and badges still present 1.21.11 as production. They are out of date.
 
-## 🛡️ 2. Regla de Oro SRE: Cero Afectación a Producción
+| Repository | Role | Production branch | Other branch |
+|---|---|---|---|
+| [`Slimefun6`](https://github.com/SlimefunNewHorizons/Slimefun6) | Slimefun core (default) | `main` | none |
+| [`Drakes-Suites`](https://github.com/SlimefunNewHorizons/Drakes-Suites) | StarSuites monorepo | `26.x` | `main`: 1.21.11 |
+| [`DrakesPurpur`](https://github.com/SlimefunNewHorizons/DrakesPurpur) | Server engine | see its README | |
+| `NetworksV6-drake` and other ported addons | Addons | `port-26x` | `main`: 1.21.11 |
+| `MultiverseNets`, `MultiverseGambling` | Standalone plugins | `main` (only branch) | none |
 
-1. **Dallas (Paper 1.21.11 en Vivo)**:
-   * Los JARs en producción son intocables salvo autorización expresa y prueba previa en staging.
-   * Prohibido desplegar builds experimentales de `26.x` o Java 25 en Dallas.
-2. **Cero Daño a Jugadores**:
-   * Cero reseteo o pérdida de datos de jugadores (`BlockStorage`, inventarios, bóvedas, economías, islas).
-   * Ante cualquier duda de migración de datos, siempre se utiliza respaldo preventivo y aislamiento reversible.
+Send work to the production branch first. Backport to 1.21.11 only when someone needs it there.
+A fix merged only into a 1.21.11 branch does not reach the 26.x server.
 
-## 🌐 3. Idioma de las GUI y mensajes al jugador (decision de Jack, 2026-10-14)
-Todas las GUI (titulos, nombres y lore de items, botones) y los mensajes que ven los jugadores se escriben en **ingles**, en
-todos los plugins y addons nuevos y al tocar los existentes. El codigo, los comentarios internos y la documentacion pueden
-seguir en espanol. Los nombres de comandos no se renombran para no romper a los jugadores.
+## 2. Core: Slimefun6
 
----
+`Slimefun6` replaces `Slimefun4-Drake` as the core for the suites and every 26.x addon.
 
-## 🤖 4. Estándares de Ingeniería para Contribuciones por IA / Agentes Externos (Anti-Slop & Anti-Alucinaciones)
+- New core work goes to `Slimefun6` `main`. Do not add new work to `Slimefun4-Drake`.
+- Coordinates: `com.github.drakescraft_labs:slimefun-core:11.0-Universal-26.x-SNAPSHOT`.
+- It exposes the upstream packages `io.github.thebusybiscuit.slimefun4.*`.
+- Addons built against the 1.21.11 Drake packages (`com.github.drakescraft_labs.slimefun4.*`, `dev.drake.dough`)
+  need `Slimefun4-Drake` and do not load on the 26.x core. Port them; do not mix the two.
 
-Este estándar aplica tanto a desarrolladores que usen asistentes de IA (Cursor, Claude, Copilot, ChatGPT) como a agentes autónomos externos que abran Pull Requests o Issues:
+### Migration status
 
-1. **Responsabilidad Humana Absoluta (100% Ownership)**:
-   * Toda persona o bot que envíe un Pull Request asume total responsabilidad del código. Decir *"la IA lo generó"* no exime de errores, vulnerabilidades ni fallas de compilación.
-2. **Divulgación Transparente de Asistencia de IA**:
-   * Todo PR generado con asistencia de modelos de IA debe declararlo en la descripción del PR (`AI Disclosure`), listando las herramientas y confirmando verificación local manual.
-3. **Cero Tolerancia a Alucinaciones y Slop (Cierre Inmediato)**:
-   * **Se cerrará de inmediato como spam cualquier PR que contenga**:
-     - Métodos o APIs inexistentes o inventadas de Spigot, Paper, Purpur, Slimefun, Java o Rust.
-     - Scaffolding o boilerplate vacío ("plumbing without water").
-     - Reescrituras arbitrarias de código funcional sin justificación de rendimiento o bug medible.
-     - Fallos de compilación en Maven o Cargo.
-4. **Evidencia Obligatoria de Verificación**:
-   * El autor debe adjuntar logs de compilación exitosa (`mvn clean package -DskipTests=false`) y verificación en un entorno de pruebas.
-5. **Cumplimiento del Código de Conducta**:
-   * Respuestas automatizadas circulares, comentarios spam o actitudes exigentes resultarán en bloqueo inmediato del usuario/agente en toda la organización SlimefunNewHorizons conforme a [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Update this list as each item lands.
 
-## Attribution / Atribución
+- [ ] Bring `Slimefun4-Drake` `port-26x` into `Slimefun6` `main`
+      ([Slimefun6#1](https://github.com/SlimefunNewHorizons/Slimefun6/pull/1)).
+- [ ] Publish `slimefun-core` 26.x built from `Slimefun6` to
+      [`maven-repo`](https://github.com/SlimefunNewHorizons/maven-repo) and to the builds mirror.
+      The `maven-repo` documentation still names `Slimefun4-Drake` as the source.
+- [ ] Point `Drakes-Suites` `26.x` at `slimefun-core`. It still compiles against upstream `Slimefun4` `RC-37`.
+- [ ] Publish a `Slimefun6` release and make the organization CI use it
+      (`compatibilidad.yml` and `detectar-core.py` still choose `Slimefun4-Drake` or `Slimefun4-Igdrassil`).
 
-Every repository must keep the credits block (`<!-- credits:start -->`) at the top of its README and `docs/UPSTREAM_ATTRIBUTION.md` with the original authors linked, plus the upstream LICENSE unchanged. Never invent authors: if unknown, write "in verification". Index: [CREDITS.md](CREDITS.md). Policy: [RIGHTS_AND_ATTRIBUTION.md](RIGHTS_AND_ATTRIBUTION.md).
+Until the first item is done, `Slimefun6` is missing fixes that are in `Slimefun4-Drake` `port-26x`.
+
+## 3. Drakes-Suites
+
+Modules: `drakes-core` (shared base), `drakes-tech`, `drakes-magic`, `drakes-bio`, `drakes-combat`,
+`drakes-generators`, `drakes-multiverse`, `drakes-utility`, `drakes-server`.
+
+- `drakes-multiverse` can run next to the standalone `MultiverseNets`. When the standalone is installed,
+  `/mvnets` runs the standalone command. The `/mvn` alias was removed.
+
+## 4. Merging can publish
+
+Read the repository's workflows, on the branch you target, before you push or merge.
+
+| Trigger | What it publishes |
+|---|---|
+| `Drakes-Suites` `26.x`: changes in `pom.xml`, `drakes-*/src/**` or `drakes-*/pom.xml` | Every module in the publish matrix, to the builds mirror |
+| Repositories with `publicar.yml` | GitHub Release and Modrinth, when code changes reach the line threshold or the commit message marks a hotfix |
+| Repositories with `modrinth-publish.yml` (includes `Slimefun6` `main`) | Modrinth, under a similar threshold |
+| Repositories that call `publish-blob.yml` | Builds mirror, and Blob Builds when enabled |
+| `release.yml` in the Slimefun cores | GitHub Release, only on a `v*` tag or a manual run |
+
+- Publishing needs a maintainer's approval.
+- The [builds mirror](https://pack.drakescraft.cl/builds/) rejects jars that contain the 1.21.11 Drake Slimefun
+  packages or class files newer than Java 25.
+- Reusable workflows live in this repository; see [docs/CI_ORG.md](docs/CI_ORG.md). Changing one changes every caller.
+- Never silence a failure by removing tests. Skipping CI (`.github/ci-skip`) is for repositories that are out of use,
+  with the reason written in the repository.
+
+## 5. Branches
+
+- Each repository keeps `main` and at most **one** permanent auxiliary branch: `port-26x`, `26.x` (Drakes-Suites)
+  or `dev`.
+- Do not create branches per ticket or per agent. If a pull request needs a temporary branch, merge it and delete it
+  the same day.
+- Before deleting a branch with commits of its own, archive it (`git bundle`) and note what it contained.
+- Merge (if it builds) or close Dependabot pull requests the same day.
+- Pull with `--ff-only`. Never force-push `main` or a production branch.
+- Do not archive repositories unless a maintainer asks; mark retired ones as legacy in their README.
+
+## 6. Language and commits
+
+- GitHub content (code comments, documentation, commits, issues, pull requests, release notes) is written in English.
+  Explicit translations such as `README_ES.md` are the exception.
+- Everything players see (menus, item names and lore, messages) is in English. Do not rename existing commands.
+- Use Conventional Commits.
+- No AI `Co-Authored-By` trailers or generated-by footers; the security workflow checks new commits for trailers.
+- Disclose AI assistance in the pull request description, with the tools used and what was verified.
+
+## 7. Verification
+
+- Attach evidence that the build and tests ran (`mvn -B -ntp verify`, or the command the repository's CI uses),
+  with the JDK of the target branch.
+- A green build does not prove a plugin works on a server. Say what was not tested.
+- On some Windows machines, Slimefun tests fail with `Unable to establish loopback connection`. Run them with
+  `-Djdk.net.unixdomain.tmpdir=<short folder>`.
+- Do not invent Bukkit, Paper, Purpur or Slimefun APIs, add empty scaffolding, or rewrite working code without a
+  measured reason. Such pull requests are closed.
+- The author of a pull request is responsible for all of its code, whatever tool produced it.
+
+## 8. Production and player data
+
+- No deploys, restarts or changes on the live server without explicit authorization from a maintainer.
+- Never lose player data: block storage, inventories, vaults, economy or islands. Do not change persistent data keys
+  without a backward-compatible migration.
+- If in doubt about a data migration, back up first and keep the change reversible.
+
+## 9. Attribution and conduct
+
+- Keep the credits block (`<!-- credits:start -->`) at the top of each README, `docs/UPSTREAM_ATTRIBUTION.md` with the
+  original authors linked, and the upstream license unchanged. Never invent authors; write "in verification".
+- The Multiverse plugins are authored by [Chagui68](https://github.com/Chagui68).
+- See [CREDITS.md](CREDITS.md), [RIGHTS_AND_ATTRIBUTION.md](RIGHTS_AND_ATTRIBUTION.md) and
+  [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
