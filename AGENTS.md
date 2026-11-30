@@ -37,16 +37,17 @@ A fix merged only into a 1.21.11 branch does not reach the 26.x server.
 
 Update this list as each item lands.
 
-- [ ] Bring `Slimefun4-Drake` `port-26x` into `Slimefun6` `main`
+- [x] Bring `Slimefun4-Drake` `port-26x` (up to `772c6dc`) into `Slimefun6` `main`
       ([Slimefun6#1](https://github.com/SlimefunNewHorizons/Slimefun6/pull/1)).
+- [ ] Decide on Modrinth for `Slimefun6`: `modrinth-publish.yml` fails because it builds with JDK 21 and the core
+      needs release 25. Nothing has been published. Fixing the JDK enables publishing, and the workflow lists game
+      version `1.21.x`; review both first.
 - [ ] Publish `slimefun-core` 26.x built from `Slimefun6` to
       [`maven-repo`](https://github.com/SlimefunNewHorizons/maven-repo) and to the builds mirror.
       The `maven-repo` documentation still names `Slimefun4-Drake` as the source.
 - [ ] Point `Drakes-Suites` `26.x` at `slimefun-core`. It still compiles against upstream `Slimefun4` `RC-37`.
 - [ ] Publish a `Slimefun6` release and make the organization CI use it
       (`compatibilidad.yml` and `detectar-core.py` still choose `Slimefun4-Drake` or `Slimefun4-Igdrassil`).
-
-Until the first item is done, `Slimefun6` is missing fixes that are in `Slimefun4-Drake` `port-26x`.
 
 ## 3. Drakes-Suites
 
