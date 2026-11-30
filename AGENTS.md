@@ -46,7 +46,10 @@ Update this list as each item lands.
       [`maven-repo`](https://github.com/SlimefunNewHorizons/maven-repo) and to the builds mirror: build 4 from
       `a5bf21f` (2026-11-30), mirror project `Slimefun6`, `dev` channel, not tested on a server. No workflow does this
       yet, so publish again by hand after core changes.
-- [ ] Point `Drakes-Suites` `26.x` at `slimefun-core`. It still compiles against upstream `Slimefun4` `RC-37`.
+- [x] Point `Drakes-Suites` `26.x` at `slimefun-core`
+      ([Drakes-Suites#4](https://github.com/SlimefunNewHorizons/Drakes-Suites/pull/4)). `DrakesTech` built after
+      this change needs a core with the covariant `SlimefunItemStack.clone()`, which upstream `RC-37` lacks. Not tested
+      on a server.
 - [ ] Publish a `Slimefun6` release and make the organization CI use it
       (`compatibilidad.yml` and `detectar-core.py` still choose `Slimefun4-Drake` or `Slimefun4-Igdrassil`).
 
