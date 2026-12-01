@@ -96,9 +96,10 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           # todos los jars de salida (en reactores cada modulo tiene su target/), sin los intermedios
+          # "*" in -path also matches subfolders, so skip the Paper API copies that compatibility tests leave in target/
           while IFS= read -r f; do
             cp "$f" dist/
-          done < <( { find . -type f \( -path '*/target/*.jar' -o -path '*/build/libs/*.jar' \)                       ! -name 'original-*' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-tests.jar'                       ! -name '*-plain.jar' ! -path './_org/*' ! -path '*/node_modules/*' 2>/dev/null || true; } | sort)
+          done < <( { find . -type f \( -path '*/target/*.jar' -o -path '*/build/libs/*.jar' \)                       ! -name 'original-*' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-tests.jar'                       ! -name '*-plain.jar' ! -name 'paper-api-*.jar' ! -path './_org/*' ! -path '*/node_modules/*' 2>/dev/null || true; } | sort)
           N="$(ls dist/*.jar 2>/dev/null | wc -l)"
           if [ "$N" = 0 ]; then echo "::error::No se genero ningun jar"; exit 1; fi
           echo "Jars: $N"; ls dist
