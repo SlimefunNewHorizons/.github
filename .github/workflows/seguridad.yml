@@ -61,8 +61,8 @@ jobs:
           # Configuracion efimera del runner; no modifica el repositorio analizado.
           mkdir -p "$HOME/.gradle"
           cat >> "$HOME/.gradle/gradle.properties" <<'EOF'
-          org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m
-          kotlin.daemon.jvmargs=-Xmx4g
+          org.gradle.jvmargs=-Xmx10g -XX:MaxMetaspaceSize=512m
+          kotlin.compiler.execution.strategy=in-process
           org.gradle.workers.max=2
           org.gradle.parallel=false
           EOF
