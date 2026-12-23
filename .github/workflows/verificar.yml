@@ -78,13 +78,24 @@ jobs:
           PASSWORD: ${{ github.token }}
         run: |
           set -euo pipefail
+          # Repositories sometimes answer 429 to shared runners. Retry only that: a real build or test failure ends here.
+          build() {
+            local try
+            for try in 1 2 3; do
+              if "$@" 2>&1 | tee build.log; then return 0; fi
+              grep -qE "status code:? (429|502|503)|Too Many Requests" build.log || return 1
+              echo "::warning::A repository refused the download (attempt $try of 3)."
+              if [ "$try" -lt 3 ]; then sleep $((try * 45)); fi
+            done
+            return 1
+          }
           if [ -f pom.xml ]; then
-            mvn -B -ntp verify ${{ inputs.maven-args }}
+            build mvn -B -ntp verify ${{ inputs.maven-args }}
           elif [ -f gradlew ]; then
             chmod +x gradlew
-            ./gradlew build --no-daemon
+            build ./gradlew build --no-daemon
           elif ls build.gradle* >/dev/null 2>&1; then
-            gradle build --no-daemon
+            build gradle build --no-daemon
           else
             echo "::error::No se encontro pom.xml ni build.gradle"; exit 1
           fi
